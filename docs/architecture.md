@@ -6,10 +6,11 @@
 classDiagram
 
     Dot_Mother --> Dot_Type : erzeugt
-    Dot_Type --> Dot_Instance
+    Dot_Type --> Dot_Instances
+    GUI --> Dot_Instances
+    SimulationConfig --> GUI
 
     class Dot_Mother{
-        + class_id
         + int random_noise = random int
     }
 
@@ -19,13 +20,14 @@ classDiagram
         + int time_to_live
         + int styling
         + float max_range
-        + float speed 
     }
 
-    class Dot_Instance{
+    class Dot_Instances{
         + int type_id
-        + [int] current_movement
-        + tuple current_position
+        + [int, int] current_movement
+        + nparray current_position_x
+        + nparray current_position_y
+        + int array_size
     } 
 
     class GUI{
@@ -41,8 +43,15 @@ classDiagram
             + int n_types
             + int seed
 
+    + calculate new positions()
+
     }
 ```
+
+- Reibung, Interaktion für Geschwindigkeit
+- in array-struktur
+    Container -> nd.array 
+    - Dinge eher einzeln mit Typ Numpy array
 
 ## Typen
 Dot
