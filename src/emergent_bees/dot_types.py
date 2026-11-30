@@ -1,10 +1,10 @@
 import numpy as np
 
-class dot_mother:
+class DotMother:
     pass
     # random noise TODO
 
-class dot_type(dot_mother):
+class DotType(DotMother):
 
     def __init__(self, type_id, time_to_live, max_range):
         super().init()
@@ -14,18 +14,30 @@ class dot_type(dot_mother):
 
     #def interact():
 
-class dot_instance(dot_type):
+class DotInstance(DotType):
 
     def __init__(self, type_id, current_position):
-        super().init(type_id)
+        super().__init__(type_id)
         self.current_movement = [0, 0] 
         self.current_position = current_position
 
 
-class create_simulation:
-    def __init__(self):
-        self.dots = None
-        self.dot_types = [0, 1, 2, 3]
+class CreateSimulation:
+    def __init__(self, seed=1, dots=100, dot_types=[0, 1, 2, 3]):
+        self.seed = seed
+        self.dots = dots
+        self.dot_types = dot_types
+        self.rng = np.random.default_rng(seed=self.seed)
+
+    def add_start_dots(self, height, width):
+
+        array = self.rng.integer(
+            low=[0, 0, 0, 0, 0],
+            high=[len(self.dot_types), height, width, 10, 10], 
+            size=(self.dots, 5),
+            endpoint=True
+            # endpoint schließt Max-Wert mit ein
+        )
 
     def add_dot(
         self, dot_type, pos_x, pos_y, current_movement_x=0, current_movement_y=0
@@ -56,8 +68,7 @@ class create_simulation:
         TODO: check if this looks good in GUI. Change if it looks ugly
         """
 
-        rng = np.random.default_rng()
-        noise = rng.normal(0, 1, 2)
+        noise = self.rng.normal(0, 1, 2)
         noise_x = int(noise[0] * noise_strength)
         noise_y = int(noise[1] * noise_strength)
 
