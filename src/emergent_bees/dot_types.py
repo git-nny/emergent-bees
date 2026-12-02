@@ -1,36 +1,27 @@
 import numpy as np
 
-class Dot_Mother:
-    pass
-    # random noise TODO
-
-class Dot_Type(Dot_Mother):
-
-    def __init__(self, type_id, time_to_live, max_range):
-        super().init()
-        self.type_id = type_id
-        self.time_to_live = time_to_live
-        self.max_range = max_range
-
-    #def interact():
-
-class dot_instance(Dot_Type):
-
-    def __init__(self, type_id, current_position):
-        super().init(type_id)
-        self.current_movement = [0, 0] 
-        self.current_position = current_position
-
+# max_range und speed der dots müssen ergänzt werden
 # Anmerkung Sabrina: ich habe class Simulation verändert, weil es so erst testbar und vergleich ist
 
-class Simulation:
-    def __init__(self, seed=None, noise=1):
-        self.dots = np.empty((0,5),dtype=int)
-        self.dot_types = [0, 1, 2, 3]
-        self.rng = np.random.default_rng(seed)
+class CreateSimulation:
+    def __init__(self, seed=1, dots=100, dot_types=[0, 1, 2, 3], noise_strength=1):
+        self.seed = seed
+        self.dots = dots
+        self.dot_types = dot_types
+        self.rng = np.random.default_rng(seed=self.seed)
         self.noise_strength = noise
 
+    def add_start_dots(self, height, width):
 
+        array = self.rng.integer(
+            low=[0, 0, 0, 0, 0],
+            high=[len(self.dot_types), height, width, 10, 10], 
+            size=(self.dots, 5),
+            endpoint=True
+            # endpoint schließt Max-Wert mit ein
+        )
+
+    # muss angepasst werden an add_start_dots
     def add_dot(
         self, dot_type, pos_x, pos_y, current_movement_x=0, current_movement_y=0
     ):
@@ -51,7 +42,7 @@ class Simulation:
         self.dots = np.vstack([self.dots, new_dot])
         print(f"{self.dots.shape[0]} dots created")
 
-
+    # überprüfen, ob es noch funktioniert, ggfs. anpassen
     def wiggle_dots(self):
         """updates dot position of every dot per step random with the noise strength set in simulation start.
         TODO: check if this looks good in GUI. Change if it looks ugly
