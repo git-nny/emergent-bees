@@ -5,30 +5,23 @@
 ``` mermaid
 classDiagram
 
-    Dot_Mother --> Dot_Type : erzeugt
-    Dot_Type --> Dot_Instances
-    GUI --> Dot_Instances
+
+    GUI --> Simulation
     SimulationConfig --> GUI
 
-    class Dot_Mother{
-        + int random_noise = random int
-    }
+    class Simulation{
+        + array container
+        + list int dot_types
+        + int dot_count
+        + int noise_strength
+        - __rng(seed)
 
-    class Dot_Type{
-        + int type_id
-        + interact()
-        + int time_to_live
-        + int styling
-        + float max_range
+        add_dots()
+        add_dot()
+        wiggle()
+        interaction()
+        movement()
     }
-
-    class Dot_Instances{
-        + int type_id
-        + [int, int] current_movement
-        + nparray current_position_x
-        + nparray current_position_y
-        + int array_size
-    } 
 
     class GUI{
         window()
