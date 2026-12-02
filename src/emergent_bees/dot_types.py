@@ -5,10 +5,9 @@ import numpy as np
 
 class Simulation:
     def __init__(self, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1):
-        self.seed = seed
         self.dot_count = dot_count
         self.dot_types = dot_types
-        self.rng = np.random.default_rng(seed=self.seed)
+        self.rng = np.random.default_rng(seed=seed)
         self.noise_strength = noise_strength
         self.container = np.empty(shape=(0, 5))
 
