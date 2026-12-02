@@ -2,14 +2,13 @@ import numpy as np
 
 
 class Simulation:
-    def __init__(self, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1, max_range=2):
-        self.seed = seed
+    def __init__(self, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1):
         self.dot_count = dot_count
         self.dot_types = dot_types
-        self.__rng = np.random.default_rng(seed=self.seed)
+        self.__rng = np.random.default_rng(seed=seed)
         self.noise_strength = noise_strength
         self.container = np.empty(shape=(0, 5))
-        self.max_range = max_range
+        self.max_range = 2
         self.height = 250
         self.width = 250
         self.add_dots(self.dot_count)
