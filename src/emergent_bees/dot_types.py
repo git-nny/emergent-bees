@@ -13,7 +13,9 @@ class Simulation:
         self.container = np.empty(shape=(0, 5))
 
     def add_dots(self, height, width):
-
+        """
+        Adds many dots to simulation
+        """
         array = self.rng.integers(
             low=[0, 0, 0, 0, 0],
             high=[len(self.dot_types), height, width, 10, 10], 
@@ -42,25 +44,25 @@ class Simulation:
             [dot_type, pos_x, pos_y, current_movement_x, current_movement_y], 0
         ).astype(int) # only integer right now!
 
-        self.dots = np.vstack([self.container, new_dot])
-        print(f"{self.dots.shape[0]} dots created")
+        self.container = np.vstack([self.container, new_dot])
+        print(f"{self.container.shape[0]} dots created")
 
     # überprüfen, ob es noch funktioniert, ggfs. anpassen
     def wiggle_dots(self):
         """updates dot position of every dot per step random with the noise strength set in simulation start.
         TODO: check if this looks good in GUI. Change if it looks ugly
         """
-        pos = self.dots[:, 1:3]
+        pos = self.container[:, 1:3]
 
-        noise = self.rng.normal(0, 1, (len(self.dots),2))
+        noise = self.rng.normal(0, 1, (len(self.container),2))
         int_noise = np.round(noise*self.noise_strength,0).astype(int)
         
         pos += int_noise
 
         # no negative position values with absolute
-        self.dots[:, 1:3] = np.abs(pos)
+        self.container[:, 1:3] = np.abs(pos)
 
-        return self.dots
+        return self.container
 
 
 # interaction matrix --> später mit Variablen über GUI regelbar

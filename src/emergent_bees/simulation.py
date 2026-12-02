@@ -11,7 +11,7 @@ if __name__ == "__main__":
     simulation.add_dot(1, 4, 3, 4, 5)
     simulation.add_dot(1, 2, 6, 4, 5)
 
-    print(simulation.dots[:,1:3])
+    print(simulation.container[:,1:3])
 
     for _ in range(20):
         print(simulation.wiggle_dots())
