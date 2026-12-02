@@ -3,7 +3,7 @@ import numpy as np
 
 if __name__ == "__main__":
     simulation = d.Simulation()
-    simulation.add_dots(100,100)
+    # simulation.add_dots()
     # Testpunkt
     simulation.add_dot(1, 5, 3, 4, 5)
     simulation.add_dot(1, 8, 3, 4, 5)
