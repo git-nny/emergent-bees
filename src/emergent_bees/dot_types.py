@@ -3,23 +3,26 @@ import numpy as np
 # max_range und speed der dots müssen ergänzt werden
 # Anmerkung Sabrina: ich habe class Simulation verändert, weil es so erst testbar und vergleich ist
 
-class CreateSimulation:
-    def __init__(self, seed=1, dots=100, dot_types=[0, 1, 2, 3], noise_strength=1):
+class Simulation:
+    def __init__(self, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1):
         self.seed = seed
-        self.dots = dots
+        self.dot_count = dot_count
         self.dot_types = dot_types
         self.rng = np.random.default_rng(seed=self.seed)
         self.noise_strength = noise_strength
+        self.container = np.empty(shape=(0, 5))
 
-    def add_start_dots(self, height, width):
+    def add_dots(self, height, width):
 
-        array = self.rng.integer(
+        array = self.rng.integers(
             low=[0, 0, 0, 0, 0],
             high=[len(self.dot_types), height, width, 10, 10], 
-            size=(self.dots, 5),
+            size=(self.dot_count, 5),
             endpoint=True
             # endpoint schließt Max-Wert mit ein
         )
+
+        self.container = np.vstack([self.container, array])
 
     # muss angepasst werden an add_start_dots
     def add_dot(
@@ -39,7 +42,7 @@ class CreateSimulation:
             [dot_type, pos_x, pos_y, current_movement_x, current_movement_y], 0
         ).astype(int) # only integer right now!
 
-        self.dots = np.vstack([self.dots, new_dot])
+        self.dots = np.vstack([self.container, new_dot])
         print(f"{self.dots.shape[0]} dots created")
 
     # überprüfen, ob es noch funktioniert, ggfs. anpassen
