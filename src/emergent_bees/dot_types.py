@@ -9,7 +9,7 @@ class CreateSimulation:
         self.dots = dots
         self.dot_types = dot_types
         self.rng = np.random.default_rng(seed=self.seed)
-        self.noise_strength = noise
+        self.noise_strength = noise_strength
 
     def add_start_dots(self, height, width):
 
