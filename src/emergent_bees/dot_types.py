@@ -30,6 +30,14 @@ class Simulation:
 
         self.container = np.vstack([self.container, array])
 
+    def remove_dots(self,count_removed_dots):
+        """
+        Removes many dots from simulation
+        """
+        if count_removed_dots > 0:
+            self.container = self.container[:-count_removed_dots]
+
+
     def add_dot(
         self, dot_type, pos_x, pos_y, current_movement_x=0, current_movement_y=0
     ):
@@ -78,11 +86,19 @@ class Simulation:
         """   
         pass
 
-    def regulate_dot_count(int):
+    def regulate_dot_count(self, total_dot_count):
         """
         Remove or Add Dots to the new total dot_count
-        """   
-        pass
+        """
+        current_count = len(self.container)
+
+        if total_dot_count == current_count:
+            return
+        elif total_dot_count > current_count:
+            self.add_dots(total_dot_count - current_count)
+        elif total_dot_count < current_count:
+            self.remove_dots(current_count - total_dot_count)
+
 
 
 # interaction matrix --> später mit Variablen über GUI regelbar
