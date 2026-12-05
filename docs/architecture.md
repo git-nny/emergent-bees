@@ -26,6 +26,7 @@ classDiagram
     class GUI{
         window()
         regulator()
+        on_draw()
 
     }
 

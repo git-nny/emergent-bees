@@ -1,7 +1,7 @@
 import pytest
 import numpy as np
 
-from emergent_bees.dot_types import (
+from emergent_bees.simulation_logic import (
     Simulation,
     interaction_matrix
 )
