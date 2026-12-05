@@ -9,8 +9,8 @@ class Simulation:
         self.dot_types = dot_types
         self.__rng = np.random.default_rng(seed=seed)
         self.noise_strength = noise_strength
-        self.container = np.empty(shape=(0, 5), dtype=int)
-        self.max_range = 2
+        self.container = np.empty(shape=(0, 5))
+        self.max_range = 30
         self.height = 600
         self.width = 600
         self.add_dots(self.dot_count)
@@ -26,11 +26,10 @@ class Simulation:
         max_x_movement = 0
         max_y_movement = 0
 
-        array = self.__rng.integers(
+        array = self.__rng.uniform(
             low=[0, 0, 0, 0, 0],
-            high=[len(self.dot_types), self.height, self.width, max_x_movement, max_y_movement], 
+            high=[len(self.dot_types)-1, self.height, self.width, max_x_movement, max_y_movement], 
             size=(count_added_dots, 5),
-            endpoint=True # endpoint schließt Max-Wert mit ein
         )
 
         self.container = np.vstack([self.container, array])
@@ -56,9 +55,16 @@ class Simulation:
             raise (ValueError("Position cannot be negative"))
             # This assumes that position extends from (0,0) to (screenheigth, screenwidth.) As god intended.
 
-        new_dot = np.round(
-            [dot_type, pos_x, pos_y, current_movement_x, current_movement_y], 0
-        ).astype(int) # only integer right now!
+        new_dot = np.array(
+            [
+                dot_type, 
+                pos_x, 
+                pos_y, 
+                current_movement_x, 
+                current_movement_y,
+            ], 
+            0
+        )
 
         self.container = np.vstack([self.container, new_dot])
         print(f"{self.container.shape[0]} dots created")
@@ -70,9 +76,9 @@ class Simulation:
         pos = self.container[:, 1:3]
 
         noise = self.__rng.normal(0, 1, (len(self.container),2))
-        int_noise = np.round(noise*self.noise_strength,0).astype(int)
-        
-        pos += int_noise
+        noise *= self.noise_strength
+
+        pos += noise
 
         # no negative position values with absolute
         self.container[:, 1:3] = np.abs(pos)
@@ -102,8 +108,15 @@ class Simulation:
 
 
         for id in container_size:
+            # Die Position mithilfe von Movement ändern
             self.container[id][1] += self.container[id][3]
             self.container[id][2] += self.container[id][4]
+
+            # Den Movement Vector auf 0 setzen
+            self.container[id][3] = 0
+            self.container[id][4] = 0
+
+        return self.container
 
     def interaction(self, dot_id_1, dot_id_2):
         """
@@ -130,8 +143,8 @@ class Simulation:
         if distance > self.max_range or distance == 0:
             return
 
-        dot_1_type = dot_1[0]
-        dot_2_type = dot_2[0]
+        dot_1_type = int(dot_1[0])
+        dot_2_type = int(dot_2[0])
 
         # Wert aus Interaktionsmatrix ablesen
         interaction_value = self.interaction_matrix[dot_1_type, dot_2_type]
@@ -142,8 +155,8 @@ class Simulation:
         norm_y = dy / distance
 
         # Interaktionsmatrix verrechnen
-        x_movement = round(norm_x * interaction_value)
-        y_movement = round(norm_y * interaction_value)
+        x_movement = norm_x * interaction_value
+        y_movement = norm_y * interaction_value
 
         # Mit aktuellem x_movement und y_movement verrechnen
         self.container[dot_id_1][3] += x_movement
@@ -168,9 +181,9 @@ class Simulation:
 # interaction matrix --> später mit Variablen über GUI regelbar
 interaction_matrix = np.array(
     [
-        [5, -3, 8, 0],
-        [-7, 2, 0, 4],
-        [1, 6, -4, -2],
-        [0, -5, 7, 3],
+        [0.5, -0.3, 0.8, 0.0],
+        [-0.7, 0.2, 0.0, 0.4],
+        [0.1, 0.6, -0.4, -0.2],
+        [0.0, -0.5, 0.7, 0.3],
     ]
 )

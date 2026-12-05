@@ -1,6 +1,7 @@
 from vispy import app, scene
 import simulation_logic as d
 import numpy as np
+from vispy.color import ColorArray
 
 
 class GUI:
@@ -18,7 +19,12 @@ class GUI:
     def __init__(self):
         app.use_app("pyside6")
 
-        self.dot_colors = "#f06449"
+        self.dot_colors = ColorArray([
+            "#f06449",
+            "#60a5fa",
+            "#77cb83",
+            "#f3ce63"
+        ]).rgba
         self.bg_col = "#36382e"
 
         # creates and shows canvas object 
@@ -35,45 +41,58 @@ class GUI:
         view.camera.set_range(x=(0, 600), y=(0, 600))
 
         # get starting points points
-        self.simulation = d.Simulation(d.interaction_matrix, dot_count=150)
+        self.simulation = d.Simulation(d.interaction_matrix, dot_count=500)
         start_position = np.hstack(np.hsplit(self.simulation.container, 5)[1:3])
 
         # adds an initial set of dots
+        dot_types = self.simulation.container[:, 0].astype(int)
+        colors = self.dot_colors[dot_types]
+
         self.visual = scene.visuals.Markers(
-            pos=start_position,  
+            pos=start_position,
             size=10,
-            edge_color=self.dot_colors,
-            face_color=self.dot_colors, 
+            edge_color=colors,
+            face_color=colors,
             spherical=True,
             scaling=True,
         )
         self.visual.parent = view.scene
 
-        self.timer = app.Timer(interval= 1/30, connect=self.on_draw, iterations=-1, start=True) #framerate, function, iterations, 
+        self.timer = app.Timer(
+            interval= 1/100, 
+            connect=self.on_draw, 
+            iterations=-1, 
+            start=True
+        ) #framerate, function, iterations, 
+
         self.timer.start()
 
     # animation loop -> refraws canvas every tick
     def on_draw(self, event):
-        new_positions = self.simulation.wiggle_dots()
-        # might be very inefficient with the slicing, but works for now
 
+        # Zufallsbewegung durchführen
+        self.simulation.wiggle_dots()
 
-        self.visual.set_data(
-            pos=np.hstack(np.hsplit(new_positions, 5)[1:3]),
-            size=10,
-            edge_color=self.dot_colors,
-            face_color=self.dot_colors,
-        )
-        self.canvas.update()
-        
+        # Interaktionen und Bewegung berechnen
         new_positions = self.simulation.move()
 
+        # Positionen auslesen
+        positions = new_positions[:, 1:3]
+
+        # Punkttypen auslesen
+        dot_types = new_positions[:, 0].astype(int)
+
+        # Farben zuordnen
+        colors = self.dot_colors[dot_types]
+
+        # Punkte darstellen
         self.visual.set_data(
-                    pos=np.hstack(np.hsplit(new_positions, 5)[1:3]),
-                    size=10,
-                    edge_color=self.dot_colors,
-                    face_color=self.dot_colors,
+            pos=positions,
+            size=10,
+            edge_color=colors,
+            face_color=colors,
         )
+
         self.canvas.update()
 
 
