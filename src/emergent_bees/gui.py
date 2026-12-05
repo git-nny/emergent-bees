@@ -35,7 +35,7 @@ class GUI:
         view.camera.set_range(x=(0, 600), y=(0, 600))
 
         # get starting points points
-        self.simulation = d.Simulation(dot_count=42)
+        self.simulation = d.Simulation(d.interaction_matrix, dot_count=42)
         start_position = np.hstack(np.hsplit(self.simulation.container, 5)[1:3])
 
         # adds an initial set of dots

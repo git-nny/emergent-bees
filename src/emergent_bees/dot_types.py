@@ -1,18 +1,23 @@
 import numpy as np
+import math
 
 
 class Simulation:
-    def __init__(self, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1):
+    def __init__(self, interaction_matrix, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1):
+        self.interaction_matrix = interaction_matrix
         self.dot_count = dot_count
         self.dot_types = dot_types
         self.__rng = np.random.default_rng(seed=seed)
         self.noise_strength = noise_strength
         self.container = np.empty(shape=(0, 5))
         self.max_range = 2
-        self.height = 250
-        self.width = 250
+        self.height = 2500
+        self.width = 2500
         self.add_dots(self.dot_count)
 
+    def update_interaction_matrix(self, new_matrix):
+        self.interaction_matrix = new_matrix
+        # Wird später wichtig, wenn sich die Interaktionsmatrix im Laufe der Simulation verändert. 
 
     def add_dots(self, count_added_dots):
         """
@@ -74,17 +79,76 @@ class Simulation:
 
         return self.container
 
-    def move():
+    def move(self):
         """
-        calls interaction(). Change the x_position and y_position parameters of every dot in container
-        """    
-        pass
+        Calls interaction(). Change the x_position and y_position parameters of every dot in container using x_movement and y_movement
 
-    def interaction():
+        """
+        container_size = range(len(self.container))
+
+        for current in container_size:
+            current_x = self.container[current][1]
+            current_y = self.container[current][2]
+
+            x_boundary = (current_x - self.max_range, current_x + self.max_range)
+            y_boundary = (current_y - self.max_range, current_y + self.max_range)
+
+            for other in container_size:
+                other_x = self.container[other][1]
+                other_y = self.container[other][2]
+
+                if x_boundary[0] < other_x < x_boundary[1] and y_boundary[0] < other_y < y_boundary[1]:
+                    self.interaction(current, other)
+     
+      
+        for id in container_size:
+            self.container[id][1] += self.container[id][3]
+            self.container[id][2] += self.container[id][4]
+
+    def interaction(self, dot_id_1, dot_id_2):
         """
         Includes interaction matrice and compute the x_movement and y_movement within max_range per dot
         """   
-        pass
+        # Punkte aus Container holen
+        dot_1 = self.container[dot_id_1]
+        dot_2 = self.container[dot_id_2]
+
+
+        x_position_dot_1 = dot_1[1]
+        y_position_dot_1 = dot_1[2]
+        x_position_dot_2 = dot_2[1]
+        y_position_dot_2 = dot_2[2]
+
+        # Richtungsvektor berechnen
+        dx = x_position_dot_2 - x_position_dot_1
+        dy = y_position_dot_2 - y_position_dot_1
+
+        # Abstand (Länge des Vektors) berechnen
+        distance = math.sqrt(dx**2 + dy**2)
+
+        # Wenn der Abstand größer ist als die maximale Reichweite, soll die Funktion abgebrochen werden
+        if distance > self.max_range or distance == 0:
+            return
+
+        dot_1_type = dot_1[0]
+        dot_2_type = dot_2[0]
+
+        # Wert aus Interaktionsmatrix ablesen
+        interaction_value = self.interaction_matrix[dot_1_type, dot_2_type]
+
+
+        # Vektoren normieren
+        norm_x = dx / distance
+        norm_y = dy / distance
+
+        # Interaktionsmatrix verrechnen
+        x_movement = norm_x * interaction_value
+        y_movement = norm_y * interaction_value
+
+        # Mit aktuellem x_movement und y_movement verrechnen
+        self.container[dot_id_1][3] += x_movement
+        self.container[dot_id_1][4] += y_movement
+
 
     def regulate_dot_count(self, total_dot_count):
         """
@@ -102,12 +166,11 @@ class Simulation:
 
 
 # interaction matrix --> später mit Variablen über GUI regelbar
-# zunächst auf integer ändern :)
 interaction_matrix = np.array(
     [
-        [0.5, -0.3, 0.8, 0.0],
-        [-0.7, 0.2, 0.0, 0.4],
-        [0.1, 0.6, -0.4, -0.2],
-        [0.0, -0.5, 0.7, 0.3],
+        [5, -3, 8, 0],
+        [-7, 2, 0, 4],
+        [1, 6, -4, -2],
+        [0, -5, 7, 3],
     ]
 )
