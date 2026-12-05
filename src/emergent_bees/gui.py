@@ -1,5 +1,5 @@
 from vispy import app, scene
-import dot_types as d
+import simulation_logic as d
 import numpy as np
 
 
@@ -35,7 +35,7 @@ class GUI:
         view.camera.set_range(x=(0, 600), y=(0, 600))
 
         # get starting points points
-        self.simulation = d.Simulation(d.interaction_matrix, dot_count=42)
+        self.simulation = d.Simulation(d.interaction_matrix, dot_count=150)
         start_position = np.hstack(np.hsplit(self.simulation.container, 5)[1:3])
 
         # adds an initial set of dots
@@ -54,7 +54,7 @@ class GUI:
 
     # animation loop -> refraws canvas every tick
     def on_draw(self, event):
-        new_positions = self.simulation.wiggle_dots() 
+        new_positions = self.simulation.wiggle_dots()
         # might be very inefficient with the slicing, but works for now
 
 
@@ -63,6 +63,16 @@ class GUI:
             size=10,
             edge_color=self.dot_colors,
             face_color=self.dot_colors,
+        )
+        self.canvas.update()
+        
+        new_positions = self.simulation.move()
+
+        self.visual.set_data(
+                    pos=np.hstack(np.hsplit(new_positions, 5)[1:3]),
+                    size=10,
+                    edge_color=self.dot_colors,
+                    face_color=self.dot_colors,
         )
         self.canvas.update()
 

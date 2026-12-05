@@ -9,10 +9,10 @@ class Simulation:
         self.dot_types = dot_types
         self.__rng = np.random.default_rng(seed=seed)
         self.noise_strength = noise_strength
-        self.container = np.empty(shape=(0, 5))
+        self.container = np.empty(shape=(0, 5), dtype=int)
         self.max_range = 2
-        self.height = 2500
-        self.width = 2500
+        self.height = 600
+        self.width = 600
         self.add_dots(self.dot_count)
 
     def update_interaction_matrix(self, new_matrix):
@@ -99,8 +99,8 @@ class Simulation:
 
                 if x_boundary[0] < other_x < x_boundary[1] and y_boundary[0] < other_y < y_boundary[1]:
                     self.interaction(current, other)
-     
-      
+
+
         for id in container_size:
             self.container[id][1] += self.container[id][3]
             self.container[id][2] += self.container[id][4]
@@ -142,8 +142,8 @@ class Simulation:
         norm_y = dy / distance
 
         # Interaktionsmatrix verrechnen
-        x_movement = norm_x * interaction_value
-        y_movement = norm_y * interaction_value
+        x_movement = round(norm_x * interaction_value)
+        y_movement = round(norm_y * interaction_value)
 
         # Mit aktuellem x_movement und y_movement verrechnen
         self.container[dot_id_1][3] += x_movement
