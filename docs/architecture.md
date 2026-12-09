@@ -11,9 +11,13 @@ classDiagram
 
     class Simulation{
         + array container
+        + float array interaction_matrix
         + list int dot_types
         + int dot_count
         + int noise_strength
+        + int max_range
+        + int height
+        + int width
         - __rng(seed)
 
         add_dots()
@@ -21,9 +25,20 @@ classDiagram
         wiggle()
         interaction()
         movement()
+        update_interaction_matrix()
+        remove_dots()
+        regulate_dot_count()
     }
 
     class GUI{
+        + pyside6 app.use_app
+        + rgba dot_colors
+        + canvas
+        + view
+        + Simulation simulation
+        + visual
+        + timer
+
         window()
         regulator()
         on_draw()
