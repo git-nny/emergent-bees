@@ -90,33 +90,31 @@ class Simulation:
         Calls interaction(). Change the x_position and y_position parameters of every dot in container using x_movement and y_movement
 
         """
-        container_size = range(len(self.container))
 
-        for current in container_size:
-            current_x = self.container[current][1]
-            current_y = self.container[current][2]
+        positions = self.container[:, 1:3]
+        movement = self.container[:, 3:5]
 
-            x_boundary = (current_x - self.max_range, current_x + self.max_range)
-            y_boundary = (current_y - self.max_range, current_y + self.max_range)
+        x = positions[:, 0]  # alle x-Koordinaten
+        y = positions[:, 1]  # alle y-Koordinaten
 
-            for other in container_size:
-                other_x = self.container[other][1]
-                other_y = self.container[other][2]
+        for current in range(len(positions)):
+            within_x = np.abs(x - x[current]) < self.max_range
+            within_y = np.abs(y - y[current]) < self.max_range
+            nearby = within_x & within_y  # Ergibt pro Partikel True, wenn beide Abstände kleiner als max_range sind.
+            # print(nearby)
 
-                if x_boundary[0] < other_x < x_boundary[1] and y_boundary[0] < other_y < y_boundary[1]:
-                    self.interaction(current, other)
+            for other in np.flatnonzero(nearby):  # Durchläuft die Zeilenindizes, an denen nearby den Wert True hat.
+                # print(np.flatnonzero(nearby))
 
+                self.interaction(current, other)
 
-        for id in container_size:
-            # Die Position mithilfe von Movement ändern
-            self.container[id][1] += self.container[id][3]
-            self.container[id][2] += self.container[id][4]
-
-            # Den Movement Vector auf 0 setzen
-            self.container[id][3] = 0
-            self.container[id][4] = 0
+        positions += movement
+        movement[:] = 0
 
         return self.container
+
+
+
 
     def interaction(self, dot_id_1, dot_id_2):
         """
@@ -138,10 +136,6 @@ class Simulation:
 
         # Abstand (Länge des Vektors) berechnen
         distance = math.sqrt(dx**2 + dy**2)
-
-        # Wenn der Abstand größer ist als die maximale Reichweite, soll die Funktion abgebrochen werden
-        if distance > self.max_range or distance == 0:
-            return
 
         dot_1_type = int(dot_1[0])
         dot_2_type = int(dot_2[0])
