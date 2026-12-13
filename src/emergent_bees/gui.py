@@ -1,6 +1,6 @@
-from vispy import app, scene
-import simulation_logic as d
 import numpy as np
+import simulation_logic as d
+from vispy import app, scene
 from vispy.color import ColorArray
 
 
