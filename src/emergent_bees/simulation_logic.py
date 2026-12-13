@@ -30,7 +30,7 @@ class Simulation:
 
         array = self.__rng.uniform(
             low=[0, 0, 0, 0, 0],
-            high=[len(self.dot_types)-1, self.height, self.width, max_x_movement, max_y_movement], 
+            high=[len(self.dot_types)-1, self.width, self.height, max_x_movement, max_y_movement], 
             size=(count_added_dots, 5),
         )
 
