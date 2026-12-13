@@ -1,44 +1,30 @@
-import pytest
 import numpy as np
+import pytest
 
-from emergent_bees.simulation_logic import (
-    Simulation,
-    interaction_matrix
-)
+from emergent_bees.simulation_logic import Simulation, interaction_matrix
 
-'''Create DOT-World Testing'''
+"""
+Tests für die Kernlogik nach TEST_PLAN.md
 
-def test_dot_creation():
-    pass
+Partikel Allgemein
 
+1.
+"""  
+@pytest.mark.parametrize("dot_count, expected_shape",[
+                         (0, (0,5)),
+                         (1, (1,5)),
+                         (1250, (1250,5))
+])
+def test_container_shape(dot_count, expected_shape):
+    sim = Simulation(interaction_matrix=interaction_matrix, dot_count=dot_count)
 
-'''Dot Wiggle Testing'''
-# @pytest.mark.parametrize
-def test_noise():
-    
-    # Simulation immer mit seed=42, damit die Zahlen reproduzierbar sind
-    '''--- Test with noise_strength default = 1'''
-    simulation1 = Simulation(seed = 42)
-    simulation1.add_dot(1, 5, 3, 4, 5)
-    
-    rng = np.random.default_rng(42)
-    noise = rng.normal(0, 1, (len(simulation1.dots),2))
+    assert sim.container.shape == expected_shape
 
-    old_pos = simulation1.dots[:, 1:3].copy()
-    new_pos = simulation1.wiggle_dots()[:,1:3]
+def test_container_default_shape():
+    sim = Simulation(interaction_matrix=interaction_matrix)
 
-    assert new_pos[0,0] == np.abs((old_pos + np.round(noise*1).astype(int))[0,0])
-    assert new_pos[0,1] == np.abs((old_pos + np.round(noise*1).astype(int))[0,1])
+    assert sim.container.shape == (100,5)
 
-    '''--- Test with noise_strength = 10'''
-    simulation2 = Simulation(seed = 42, noise = 10)
-    simulation2.add_dot(1, 5, 3, 4, 5)
-    
-    rng = np.random.default_rng(42)
-    noise = rng.normal(0, 1, (len(simulation2.dots),2))
-
-    old_pos = simulation2.dots[:, 1:3].copy()
-    new_pos = simulation2.wiggle_dots()[:,1:3]
-
-    assert new_pos[0,0] == np.abs((old_pos + np.round(noise*10).astype(int))[0,0])
-    assert new_pos[0,1] == np.abs((old_pos + np.round(noise*10).astype(int))[0,1])    
+"""  
+2.
+"""  
