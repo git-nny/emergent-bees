@@ -60,7 +60,16 @@ b. np.array_equal(sim1.container, sim2.container) == False
 
 ## B Konfiguration
 5\. Matrix hat die Form (n_types, n_types), sonst Fehler
-6\. Ungültige Werte werden abgefangen (z. B. negative Position bei add_dot, falsche Matrix)
+
+**Gegeben:** 
+dot_types mit 4 Typen und eine Matrix mit falscher Form
+
+**Wenn**: Simulation(...) erzeugt wird
+
+**Dann:**
+wird ein ValueError geworfen
+
+6\. Ungültige Werte werden abgefangen (kommt noch, sobald kofigurationen kommen)
 
 ## C Simulationsschritt
 7a\. Zwei-Partikel-Szenario: Anziehung und Abstoßung
