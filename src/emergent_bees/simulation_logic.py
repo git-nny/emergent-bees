@@ -11,6 +11,7 @@ class Simulation:
         self.noise_strength = noise_strength
         self.container = np.empty(shape=(0, 5))
         self.max_range = 30
+        self.friction = 0.75
         self.height = 600
         self.width = 600
         self.add_dots(self.dot_count)
@@ -109,7 +110,7 @@ class Simulation:
                 self.interaction(current, other)
 
         positions += movement
-        movement[:] = 0
+        movement[:] = 0 * (1-self.friction)
 
         return self.container
 
@@ -155,7 +156,6 @@ class Simulation:
         # Mit aktuellem x_movement und y_movement verrechnen
         self.container[dot_id_1][3] += x_movement
         self.container[dot_id_1][4] += y_movement
-
 
     def regulate_dot_count(self, total_dot_count):
         """
