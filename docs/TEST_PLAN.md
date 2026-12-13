@@ -63,7 +63,8 @@ b. np.array_equal(sim1.container, sim2.container) == False
 6\. Ungültige Werte werden abgefangen (z. B. negative Position bei add_dot, falsche Matrix)
 
 ## C Simulationsschritt
-7\. Zwei-Partikel-Szenario: Anziehung und Abstoßung
+7a\. Zwei-Partikel-Szenario: Anziehung und Abstoßung
+7b\. Interaktion hängt vom Abstand ab: Zwei sonst identische Szenarien mit unterschiedlichem Abstand (< max_range) erzeugen unterschiedlich starkes Movement
 8\. Asymmetrische Matrix wird richtig gelesen ([i, j] statt [j, i])
 9\. Außerhalb von max_range keine Wirkung (inkl. Ecken-Fall)
 10\. Distanz 0 erzeugt kein NaN 
