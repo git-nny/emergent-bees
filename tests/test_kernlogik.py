@@ -1,44 +1,84 @@
-import pytest
 import numpy as np
+import pytest
 
-from emergent_bees.simulation_logic import (
-    Simulation,
-    interaction_matrix
-)
+from emergent_bees.simulation_logic import Simulation, interaction_matrix
 
-'''Create DOT-World Testing'''
+"""
+Tests für die Kernlogik nach TEST_PLAN.md
 
-def test_dot_creation():
-    pass
+Initialisierung
+"""  
+@pytest.fixture
+def empty_sim():
+    return Simulation(interaction_matrix=interaction_matrix, dot_count=0)
+@pytest.fixture
+def standard_sim():
+    return Simulation(interaction_matrix=interaction_matrix)
 
+"""      
+1.
+"""  
+@pytest.mark.parametrize("dot_count, expected_shape",[
+        (0, (0,5)),
+                         (1, (1,5)),
+                         (1250, (1250,5))
+])
+def test_container_shape(dot_count, expected_shape):
+    sim = Simulation(interaction_matrix=interaction_matrix, dot_count=dot_count)
 
-'''Dot Wiggle Testing'''
-# @pytest.mark.parametrize
-def test_noise():
+    assert sim.container.shape == expected_shape
+
+def test_container_default_shape():
+    sim = Simulation(interaction_matrix=interaction_matrix)
+
+    assert sim.container.shape == (100,5)
+
+"""  
+2.
+"""  
+@pytest.mark.parametrize("width, height",[
+        (500, 600),
+        (600, 500)
+])
+def test_position_start(width, height, empty_sim):
+    empty_sim.width = width
+    empty_sim.height = height
+
+    empty_sim.add_dots(100)
+
+    assert np.all(empty_sim.container[:, 1] < empty_sim.width)
+    assert np.all(empty_sim.container[:, 1] >= 0)
+    assert np.all(empty_sim.container[:, 2] < empty_sim.height)
+    assert np.all(empty_sim.container[:, 2] >= 0)
+
+def test_movement_start(standard_sim):
+    assert np.all(standard_sim.container[:, 3:5] == 0)
+
+"""  
+3.
+"""      
+
+def test_types_are_integer(standard_sim):
+    assert np.all(np.round(standard_sim.container[:, 0]) == standard_sim.container[:, 0])
+
+def test_all_types_covered(standard_sim):
+    standard_sim.add_dots(4)
     
-    # Simulation immer mit seed=42, damit die Zahlen reproduzierbar sind
-    '''--- Test with noise_strength default = 1'''
-    simulation1 = Simulation(seed = 42)
-    simulation1.add_dot(1, 5, 3, 4, 5)
-    
-    rng = np.random.default_rng(42)
-    noise = rng.normal(0, 1, (len(simulation1.dots),2))
+    assert np.all(standard_sim.container[:, 0] <= max(standard_sim.dot_types))
+    assert np.all(standard_sim.container[:, 0] >= min(standard_sim.dot_types))
+    assert np.array_equal(np.unique(standard_sim.container[:, 0]), np.array(standard_sim.dot_types))
 
-    old_pos = simulation1.dots[:, 1:3].copy()
-    new_pos = simulation1.wiggle_dots()[:,1:3]
+"""  
+4.
+"""   
 
-    assert new_pos[0,0] == np.abs((old_pos + np.round(noise*1).astype(int))[0,0])
-    assert new_pos[0,1] == np.abs((old_pos + np.round(noise*1).astype(int))[0,1])
+@pytest.mark.parametrize("seed1, seed2, expected_result", [
+    (42, 42, True),
+    (42, 1, False)
+])
+def test_seed(seed1, seed2, expected_result):
+    sim1 = Simulation(interaction_matrix=interaction_matrix, seed=seed1)
+    sim2 = Simulation(interaction_matrix=interaction_matrix, seed=seed2)
+    assert np.array_equal(sim1.container, sim2.container) == expected_result
 
-    '''--- Test with noise_strength = 10'''
-    simulation2 = Simulation(seed = 42, noise = 10)
-    simulation2.add_dot(1, 5, 3, 4, 5)
-    
-    rng = np.random.default_rng(42)
-    noise = rng.normal(0, 1, (len(simulation2.dots),2))
 
-    old_pos = simulation2.dots[:, 1:3].copy()
-    new_pos = simulation2.wiggle_dots()[:,1:3]
-
-    assert new_pos[0,0] == np.abs((old_pos + np.round(noise*10).astype(int))[0,0])
-    assert new_pos[0,1] == np.abs((old_pos + np.round(noise*10).astype(int))[0,1])    

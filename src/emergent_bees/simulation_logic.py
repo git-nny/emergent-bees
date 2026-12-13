@@ -1,5 +1,6 @@
-import numpy as np
 import math
+
+import numpy as np
 
 
 class Simulation:
@@ -110,7 +111,7 @@ class Simulation:
                 self.interaction(current, other)
 
         positions += movement
-        movement[:] = 0 * (1-self.friction)
+        movement[:] *= (1 - self.friction)
 
         return self.container
 
