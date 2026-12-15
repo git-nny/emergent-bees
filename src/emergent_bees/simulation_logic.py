@@ -147,8 +147,8 @@ class Simulation:
 
 
         # Vektoren normieren
-        norm_x = dx / distance
-        norm_y = dy / distance
+        norm_x = dx / (distance if distance else 1)
+        norm_y = dy / (distance if distance else 1) 
 
         # Interaktionsmatrix verrechnen
         x_movement = norm_x * interaction_value
