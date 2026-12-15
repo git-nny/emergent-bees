@@ -4,6 +4,7 @@ import pytest
 from emergent_bees.simulation_logic import Simulation, interaction_matrix
 
 
+# mit fixture auch eine einser interactions-Matrix erstellen, sobald wir für die Interactionsmatrix einen Funktion haben
 @pytest.fixture
 def empty_sim():
     return Simulation(interaction_matrix=interaction_matrix, dot_count=0)
@@ -18,8 +19,8 @@ Initialisierung
 """  
 @pytest.mark.parametrize("dot_count, expected_shape",[
         (0, (0,5)),
-                         (1, (1,5)),
-                         (1250, (1250,5))
+        (1, (1,5)),
+        (1250, (1250,5))
 ])
 def test_container_shape(dot_count, expected_shape):
     sim = Simulation(interaction_matrix=interaction_matrix, dot_count=dot_count)
@@ -104,3 +105,57 @@ def test_validation_interactionmatrix_update(standard_sim, matrix):
     with pytest.raises(ValueError):
         standard_sim.update_interaction_matrix(matrix)
 
+"""  
+6.
+""" 
+
+
+"""
+Simulationsschritt
+    
+7a.
+"""
+
+
+"""  
+7b.
+""" 
+
+"""  
+8.
+"""
+
+"""  
+9.
+""" 
+@pytest.mark.xfail(reason="Known Issues #61 and #65", strict=True)
+@pytest.mark.parametrize("dot_2_pos_x, dot_2_pos_y, position_unchanged",[
+    (100,110,False),
+    (125,125,True),
+    (100,131,True)
+])
+def test_no_out_of_range_interaction(dot_2_pos_x, dot_2_pos_y, position_unchanged):
+    interaction_matrix = np.ones((4,4))
+    sim = Simulation(interaction_matrix=interaction_matrix, dot_count=0)
+
+    sim.add_dot(0,100,100,0,0)
+    sim.add_dot(0,dot_2_pos_x,dot_2_pos_y,0,0)
+    pos = sim.container[:,1:3].copy()
+
+    sim.move()
+    assert np.array_equal(sim.container[:,1:3], pos) == position_unchanged 
+    
+
+"""  
+10.
+""" 
+@pytest.mark.xfail(reason="Known Issue #61", strict=True)
+def test_interaction_stays_finite():
+    sim = Simulation(interaction_matrix=interaction_matrix, dot_count=1)
+
+    sim.move()
+    assert np.all(np.isfinite(sim.container))
+
+"""  
+11.
+""" 
