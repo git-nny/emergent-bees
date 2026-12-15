@@ -145,10 +145,9 @@ class Simulation:
         # Wert aus Interaktionsmatrix ablesen
         interaction_value = self.interaction_matrix[dot_1_type, dot_2_type]
 
-
         # Vektoren normieren
-        norm_x = dx / distance
-        norm_y = dy / distance
+        norm_x = dx / (distance if distance else 1)
+        norm_y = dy / (distance if distance else 1) 
 
         # Interaktionsmatrix verrechnen
         x_movement = norm_x * interaction_value
@@ -157,6 +156,12 @@ class Simulation:
         # Mit aktuellem x_movement und y_movement verrechnen
         self.container[dot_id_1][3] += x_movement
         self.container[dot_id_1][4] += y_movement
+
+        # edge handling: 
+        self.container[dot_id_1][1] = np.clip(self.container[dot_id_1][1], 0, self.width)
+        self.container[dot_id_1][2] =  np.clip(self.container[dot_id_1][2], 0, self.height)
+
+
 
     def regulate_dot_count(self, total_dot_count):
         """
