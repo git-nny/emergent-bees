@@ -176,4 +176,28 @@ def test_friction(friction, after_friction_movement):
 
 """  
 11.
-""" 
+"""
+@pytest.mark.parametrize("noise_strength, equals",[
+    (0, True),
+    (10, False)
+])
+def test_noise_single_sim(noise_strength, equals):
+    sim = Simulation(interaction_matrix=interaction_matrix, dot_count=1, seed=42, noise_strength=noise_strength)
+    old_pos = sim.container[:,1:3].copy()
+
+    sim.wiggle_dots()
+    new_pos = sim.container[:,1:3]
+
+    assert np.array_equal(old_pos, new_pos) == equals
+
+def test_noise_two_sim():
+    sim1 = Simulation(interaction_matrix=interaction_matrix, dot_count=0, seed=42, noise_strength=10)
+    sim2 = Simulation(interaction_matrix=interaction_matrix, dot_count=0, seed=42, noise_strength=10)
+    sim1.add_dot(0,100,100,0,0)
+    sim2.add_dot(0,100,100,0,0)
+
+    sim1.wiggle_dots()
+    sim2.wiggle_dots()
+
+    assert np.array_equal(sim1.container[:,1:3], sim2.container[:,1:3])
+

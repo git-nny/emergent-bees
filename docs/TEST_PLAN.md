@@ -109,8 +109,20 @@ Ein einzelnes Partikel (0,100,100,10,-4) in einer sim mit eingestellter Friction
 position verändert sich entsprechend immer gleich: sim.container[:,1:3] == np.array([110,96])\
 movement wird wie erwartet verringert sim.container[:,3:5] == np.array([10|2.5|0,-4|-1|0])
 
-
 12\. Noise: 0 ist deterministisch, gleicher Seed ist reproduzierbar, Noise > 0 ändert das Ergebnis
+
+**Gegeben:** 
+- eine Simulation mit noise_strength = 0, Positionen als Kopie gespeichert
+- eine Simulation mit noise_strength > 0, Positionen als Kopie gespeichert
+- zwei Simulationen mit gleichem Seed und gleichem noise_strength > 0
+
+**Wenn**: wiggle_dots() aufgerufen wird
+
+**Dann:**
+- Die Positionen sind gleich der Kopie
+- Die Positionen sind nicht gleich der Kopie
+- Die Positionen beider Simulationen sind gleich
+
 
 ## D Randbehandlung
 13\. Wrap-around oder Reflexion --> muss entschieden werden
