@@ -64,8 +64,7 @@ class Simulation:
                 pos_y, 
                 current_movement_x, 
                 current_movement_y,
-            ], 
-            0
+            ]
         )
 
         self.container = np.vstack([self.container, new_dot])

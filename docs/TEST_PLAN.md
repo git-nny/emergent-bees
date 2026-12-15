@@ -69,15 +69,44 @@ dot_types mit 4 Typen und eine Matrix mit falscher Form
 **Dann:**
 wird ein ValueError geworfen
 
-6\. Ungültige Werte werden abgefangen (kommt noch, sobald kofigurationen kommen)
+6a\. Ungültige Startwerte werden im Konstruktor abgefangen
+6b\. Ungültige Werte werden auch bei Änderungen zur Laufzeit abgefangen
 
 ## C Simulationsschritt
 7a\. Zwei-Partikel-Szenario: Anziehung und Abstoßung
 7b\. Interaktion hängt vom Abstand ab: Zwei sonst identische Szenarien mit unterschiedlichem Abstand (< max_range) erzeugen unterschiedlich starkes Movement
 8\. Asymmetrische Matrix wird richtig gelesen ([i, j] statt [j, i])
+
 9\. Außerhalb von max_range keine Wirkung (inkl. Ecken-Fall)
-10\. Distanz 0 erzeugt kein NaN 
+
+**Gegeben:** 
+2 Partikel in einer Simulation sim außerhalb ihrer Reichweite mit vorgespeicherten positionswerten pos = sim.container[:,1:3].copy()
+
+**Wenn**: move() aufgerufen wird
+
+**Dann:** np.all(sim.container[:,1:3] = pos)
+
+
+10\. interaction() ist numerisch stabil
+
+**Gegeben:** 
+Ein einzelnes Partikel ohne Nachbarn in einer Simulation sim
+
+**Wenn**: move() wird aufgerufen
+
+**Dann:** np.all(np.isfinite(sim.container))
+
+
 11\. Dämpfung: Movement wird pro Schritt um den erwarteten Faktor kleiner
+
+**Gegeben:** 
+Ein einzelnes Partikel in einer sim mit eingestellter Friction (0|0.75|1)
+
+**Wenn**: move() wird aufgerufen
+
+**Dann:** np.all(np.isfinite(sim.container))
+
+
 12\. Noise: 0 ist deterministisch, gleicher Seed ist reproduzierbar, Noise > 0 ändert das Ergebnis
 
 ## D Randbehandlung
