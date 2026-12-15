@@ -17,6 +17,12 @@ class Simulation:
         self.width = 600
         self.add_dots(self.dot_count)
 
+    def frame(self):
+        self.wiggle_dots()
+        self.move()
+
+        return self.container
+
     def update_interaction_matrix(self, new_matrix):
         self.interaction_matrix = new_matrix
         # Wird später wichtig, wenn sich die Interaktionsmatrix im Laufe der Simulation verändert. 
