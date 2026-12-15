@@ -100,11 +100,14 @@ Ein einzelnes Partikel ohne Nachbarn in einer Simulation sim
 11\. Dämpfung: Movement wird pro Schritt um den erwarteten Faktor kleiner
 
 **Gegeben:** 
-Ein einzelnes Partikel in einer sim mit eingestellter Friction (0|0.75|1)
+Ein einzelnes Partikel (0,100,100,10,-4) in einer sim mit eingestellter Friction (0|0.75|1)
 
 **Wenn**: move() wird aufgerufen
 
-**Dann:** np.all(np.isfinite(sim.container))
+**Dann:** 
+
+position verändert sich entsprechend immer gleich: sim.container[:,1:3] == np.array([110,96])\
+movement wird wie erwartet verringert sim.container[:,3:5] == np.array([10|2.5|0,-4|-1|0])
 
 
 12\. Noise: 0 ist deterministisch, gleicher Seed ist reproduzierbar, Noise > 0 ändert das Ergebnis

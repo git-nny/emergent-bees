@@ -128,7 +128,7 @@ Simulationsschritt
 """  
 9.
 """ 
-@pytest.mark.xfail(reason="Known Issues #61 and #65", strict=True)
+@pytest.mark.xfail(reason="Known Issue #65", strict=True)
 @pytest.mark.parametrize("dot_2_pos_x, dot_2_pos_y, position_unchanged",[
     (100,110,False),
     (125,125,True),
@@ -149,12 +149,30 @@ def test_no_out_of_range_interaction(dot_2_pos_x, dot_2_pos_y, position_unchange
 """  
 10.
 """ 
-@pytest.mark.xfail(reason="Known Issue #61", strict=True)
 def test_interaction_stays_finite():
     sim = Simulation(interaction_matrix=interaction_matrix, dot_count=1)
 
     sim.move()
     assert np.all(np.isfinite(sim.container))
+
+"""  
+11.
+""" 
+@pytest.mark.parametrize("friction, after_friction_movement",[
+    (0, np.array([10,-4])),
+    (0.75, np.array([2.5,-1])),
+    (1, np.array([0,0]))
+])
+def test_friction(friction, after_friction_movement):
+    sim = Simulation(interaction_matrix=interaction_matrix, dot_count=0)
+
+    sim.friction = friction
+    sim.add_dot(0,100,100,10,-4)
+
+    sim.move()
+
+    assert np.all(sim.container[:,1:3] == np.array([110,96]))
+    assert np.all(sim.container[:,3:5] == after_friction_movement)
 
 """  
 11.
