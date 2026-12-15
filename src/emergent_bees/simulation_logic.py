@@ -145,7 +145,6 @@ class Simulation:
         # Wert aus Interaktionsmatrix ablesen
         interaction_value = self.interaction_matrix[dot_1_type, dot_2_type]
 
-
         # Vektoren normieren
         norm_x = dx / (distance if distance else 1)
         norm_y = dy / (distance if distance else 1) 
@@ -157,6 +156,25 @@ class Simulation:
         # Mit aktuellem x_movement und y_movement verrechnen
         self.container[dot_id_1][3] += x_movement
         self.container[dot_id_1][4] += y_movement
+
+        # edge handling sides
+        if self.container[dot_id_1][1] > self.width:
+            self.container[dot_id_1][1] = self.width
+            # flip movement vector?
+
+        if self.container[dot_id_1][1] < 0:
+            self.container[dot_id_1][1] = 0
+            # flip movement vector?
+
+        # edge handling ceiling/floor
+        if self.container[dot_id_1][2] > self.height:
+            self.container[dot_id_1][2] = self.height
+            # flip movement vector?
+
+        if self.container[dot_id_1][2] < 0:
+            self.container[dot_id_1][2] = 0
+            # flip movement vector?
+
 
     def regulate_dot_count(self, total_dot_count):
         """
