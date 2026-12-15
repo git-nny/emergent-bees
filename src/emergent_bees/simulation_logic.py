@@ -157,23 +157,10 @@ class Simulation:
         self.container[dot_id_1][3] += x_movement
         self.container[dot_id_1][4] += y_movement
 
-        # edge handling sides
-        if self.container[dot_id_1][1] > self.width:
-            self.container[dot_id_1][1] = self.width
-            # flip movement vector?
+        # edge handling: 
+        self.container[dot_id_1][1] = np.clip(self.container[dot_id_1][1], 0, self.width)
+        self.container[dot_id_1][2] =  np.clip(self.container[dot_id_1][2], 0, self.height)
 
-        if self.container[dot_id_1][1] < 0:
-            self.container[dot_id_1][1] = 0
-            # flip movement vector?
-
-        # edge handling ceiling/floor
-        if self.container[dot_id_1][2] > self.height:
-            self.container[dot_id_1][2] = self.height
-            # flip movement vector?
-
-        if self.container[dot_id_1][2] < 0:
-            self.container[dot_id_1][2] = 0
-            # flip movement vector?
 
 
     def regulate_dot_count(self, total_dot_count):
