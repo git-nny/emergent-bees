@@ -175,7 +175,7 @@ def test_friction(friction, after_friction_movement):
     assert np.all(sim.container[:,3:5] == after_friction_movement)
 
 """  
-11.
+12.
 """
 @pytest.mark.parametrize("noise_strength, equals",[
     (0, True),
@@ -201,3 +201,26 @@ def test_noise_two_sim():
 
     assert np.array_equal(sim1.container[:,1:3], sim2.container[:,1:3])
 
+"""  
+13.
+"""
+@pytest.mark.xfail(reason="Known Issue #14", strict=True)
+@pytest.mark.parametrize("x_pos, y_pos, x_movement, y_movement, after_move_result",[
+    (598, 300, 5, 2, np.array([597, 302, -5, 2])),
+    (2, 300, -5, 2, np.array([3, 302, 5, 2])),
+    (598, 598, 5, 5, np.array([597, 597, -5, -5])),
+    (2, 2, -5, -5, np.array([3, 3, 5, 5])),
+    (300, 2, 2, -5, np.array([302, 3, 2, 5])),
+    (300, 598, 2, 5, np.array([302, 597, 2, -5])),
+    (300, 300, 5, 5, np.array([305, 305, 5, 5]))
+])
+def test_hard_reflexion(x_pos, y_pos, x_movement, y_movement, after_move_result):
+    sim = Simulation(interaction_matrix=interaction_matrix, dot_count=0)
+    sim.width = 600
+    sim.height = 600
+    sim.friction = 0
+
+    sim.add_dot(0, x_pos, y_pos, x_movement, y_movement)
+    sim.move()
+
+    assert np.array_equal(sim.container[0,1:5], after_move_result)

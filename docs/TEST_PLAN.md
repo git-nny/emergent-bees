@@ -123,9 +123,13 @@ movement wird wie erwartet verringert sim.container[:,3:5] == np.array([10|2.5|0
 - Die Positionen sind nicht gleich der Kopie
 - Die Positionen beider Simulationen sind gleich
 
+13\. Harte Reflexion am Rand lässt das Partikel abprallen
 
-## D Randbehandlung
-13\. Wrap-around oder Reflexion --> muss entschieden werden
+**Gegeben:** width und height in der Simulation sim mit friction = 0 geben den oberen Rand des Feldes an, ein Partikel mit Movement stößt dagegen. 
+
+**Wenn:** move() ausgeführt wird
+
+**Dann:** negiert das Movement, Partikel legt die entsprechende Reststrecke in entgegengesetzte Richtung fort. Sofern die zweite Richtung nicht auch Rand ist, wird diese nicht beeinträchtigt
 
 
 # Visualisierung?
