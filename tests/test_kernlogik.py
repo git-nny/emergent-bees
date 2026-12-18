@@ -93,14 +93,12 @@ t_matrices = [np.ones((1,1)),
     np.ones((5,4)),
     list(range(16))]
 @pytest.mark.parametrize("matrix",t_matrices)
-@pytest.mark.xfail(reason="Known Issue #62", strict=True)
 def test_validation_interactionmatrix_init(matrix):
     with pytest.raises(ValueError):
         Simulation(interaction_matrix=matrix)
 
 
 @pytest.mark.parametrize("matrix",t_matrices)
-@pytest.mark.xfail(reason="Known Issue #62", strict=True)
 def test_validation_interactionmatrix_update(standard_sim, matrix):
     with pytest.raises(ValueError):
         standard_sim.update_interaction_matrix(matrix)
