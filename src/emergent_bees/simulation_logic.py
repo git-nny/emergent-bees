@@ -5,7 +5,10 @@ import numpy as np
 
 class Simulation:
     def __init__(self, interaction_matrix, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1):
-        self.interaction_matrix = interaction_matrix
+        if np.shape(interaction_matrix) == (len(dot_types), len(dot_types)):
+            self.interaction_matrix = interaction_matrix
+        else:
+            raise ValueError("Shape interaction matrix doesn't match number of dot types!")
         self.dot_count = dot_count
         self.dot_types = dot_types
         self.__rng = np.random.default_rng(seed=seed)
@@ -18,7 +21,10 @@ class Simulation:
         self.add_dots(self.dot_count)
 
     def update_interaction_matrix(self, new_matrix):
-        self.interaction_matrix = new_matrix
+        if np.shape(new_matrix) == (len(self.dot_types), len(self.dot_types)):
+            self.interaction_matrix = new_matrix
+        else:
+            raise ValueError("Shape interaction matrix doesn't match number of dot types!")
         # Wird später wichtig, wenn sich die Interaktionsmatrix im Laufe der Simulation verändert. 
 
     def add_dots(self, count_added_dots):
