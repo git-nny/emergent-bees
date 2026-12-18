@@ -69,19 +69,67 @@ dot_types mit 4 Typen und eine Matrix mit falscher Form
 **Dann:**
 wird ein ValueError geworfen
 
-6\. Ungültige Werte werden abgefangen (kommt noch, sobald kofigurationen kommen)
+6a\. Ungültige Startwerte werden im Konstruktor abgefangen
+6b\. Ungültige Werte werden auch bei Änderungen zur Laufzeit abgefangen
 
 ## C Simulationsschritt
 7a\. Zwei-Partikel-Szenario: Anziehung und Abstoßung
 7b\. Interaktion hängt vom Abstand ab: Zwei sonst identische Szenarien mit unterschiedlichem Abstand (< max_range) erzeugen unterschiedlich starkes Movement
 8\. Asymmetrische Matrix wird richtig gelesen ([i, j] statt [j, i])
+
 9\. Außerhalb von max_range keine Wirkung (inkl. Ecken-Fall)
-10\. Distanz 0 erzeugt kein NaN 
+
+**Gegeben:** 
+2 Partikel in einer Simulation sim außerhalb ihrer Reichweite mit vorgespeicherten positionswerten pos = sim.container[:,1:3].copy()
+
+**Wenn**: move() aufgerufen wird
+
+**Dann:** np.all(sim.container[:,1:3] = pos)
+
+
+10\. interaction() ist numerisch stabil
+
+**Gegeben:** 
+Ein einzelnes Partikel ohne Nachbarn in einer Simulation sim
+
+**Wenn**: move() wird aufgerufen
+
+**Dann:** np.all(np.isfinite(sim.container))
+
+
 11\. Dämpfung: Movement wird pro Schritt um den erwarteten Faktor kleiner
+
+**Gegeben:** 
+Ein einzelnes Partikel (0,100,100,10,-4) in einer sim mit eingestellter Friction (0|0.75|1)
+
+**Wenn**: move() wird aufgerufen
+
+**Dann:** 
+
+position verändert sich entsprechend immer gleich: sim.container[:,1:3] == np.array([110,96])\
+movement wird wie erwartet verringert sim.container[:,3:5] == np.array([10|2.5|0,-4|-1|0])
+
 12\. Noise: 0 ist deterministisch, gleicher Seed ist reproduzierbar, Noise > 0 ändert das Ergebnis
 
-## D Randbehandlung
-13\. Wrap-around oder Reflexion --> muss entschieden werden
+**Gegeben:** 
+- eine Simulation mit noise_strength = 0, Positionen als Kopie gespeichert
+- eine Simulation mit noise_strength > 0, Positionen als Kopie gespeichert
+- zwei Simulationen mit gleichem Seed und gleichem noise_strength > 0
+
+**Wenn**: wiggle_dots() aufgerufen wird
+
+**Dann:**
+- Die Positionen sind gleich der Kopie
+- Die Positionen sind nicht gleich der Kopie
+- Die Positionen beider Simulationen sind gleich
+
+13\. Harte Reflexion am Rand lässt das Partikel abprallen
+
+**Gegeben:** width und height in der Simulation sim mit friction = 0 geben den oberen Rand des Feldes an, ein Partikel mit Movement stößt dagegen. 
+
+**Wenn:** move() ausgeführt wird
+
+**Dann:** negiert das Movement, Partikel legt die entsprechende Reststrecke in entgegengesetzte Richtung fort. Sofern die zweite Richtung nicht auch Rand ist, wird diese nicht beeinträchtigt
 
 
 # Visualisierung?
