@@ -4,7 +4,7 @@ import numpy as np
 
 
 class Simulation:
-    def __init__(self, interaction_matrix, seed=1, dot_count=100, dot_types=[0, 1, 2, 3], noise_strength=1):
+    def __init__(self, interaction_matrix:np.array, seed:int=1, dot_count:int=100, dot_types:list=[0, 1, 2, 3], noise_strength:int=1):
         self.interaction_matrix = interaction_matrix
         self.dot_count = dot_count
         self.dot_types = dot_types
@@ -36,7 +36,7 @@ class Simulation:
 
         array = self.__rng.uniform(
             low=[0, 0, 0, 0, 0],
-            high=[len(self.dot_types)-1, self.width, self.height, max_x_movement, max_y_movement], 
+            high=[len(self.dot_types), self.width, self.height, max_x_movement, max_y_movement], 
             size=(count_added_dots, 5),
         )
 
@@ -111,6 +111,9 @@ class Simulation:
             nearby = within_x & within_y  # Ergibt pro Partikel True, wenn beide Abstände kleiner als max_range sind.
             # print(nearby)
 
+            # exclude current dot
+            nearby[current] = False
+
             for other in np.flatnonzero(nearby):  # Durchläuft die Zeilenindizes, an denen nearby den Wert True hat.
                 # print(np.flatnonzero(nearby))
 
@@ -122,12 +125,10 @@ class Simulation:
         return self.container
 
 
-
-
     def interaction(self, dot_id_1, dot_id_2):
         """
         Includes interaction matrice and compute the x_movement and y_movement within max_range per dot
-        """   
+        """
         # Punkte aus Container holen
         dot_1 = self.container[dot_id_1]
         dot_2 = self.container[dot_id_2]
