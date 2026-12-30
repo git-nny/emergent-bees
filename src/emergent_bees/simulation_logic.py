@@ -17,6 +17,9 @@ class Simulation:
         self.width = 600
         self.add_dots(self.dot_count)
 
+        if noise_strength < 0:
+            raise ValueError("Noise strength cannot be < 0")
+
     def update_interaction_matrix(self, new_matrix):
         self.interaction_matrix = new_matrix
         # Wird später wichtig, wenn sich die Interaktionsmatrix im Laufe der Simulation verändert. 
