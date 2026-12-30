@@ -159,10 +159,16 @@ class Simulation:
         self.container[dot_id_1][3] += x_movement
         self.container[dot_id_1][4] += y_movement
 
-        # edge handling: 
-        self.container[dot_id_1][1] = np.clip(self.container[dot_id_1][1], 0, self.width)
-        self.container[dot_id_1][2] =  np.clip(self.container[dot_id_1][2], 0, self.height)
+        # edge handling: wrapping
+        if self.container[dot_id_1][1] > self.width:
+            self.container[dot_id_1][1] = 0
+        if self.container[dot_id_1][1] < 0:
+            self.container[dot_id_1][1] = self.width
 
+        if self.container[dot_id_1][2] > self.height:
+            self.container[dot_id_1][2] = 0
+        if self.container[dot_id_1][2] < 0:
+            self.container[dot_id_1][2] = self.height
 
 
     def regulate_dot_count(self, total_dot_count):
