@@ -35,7 +35,7 @@ class Simulation:
             low=[0, 0, 0, 0, 0],
             high=[len(self.dot_types)-1, self.width, self.height, max_x_movement, max_y_movement], 
             size=(count_added_dots, 5),
-        )
+        ).astype("int")
 
         self.container = np.vstack([self.container, array])
 
@@ -84,8 +84,9 @@ class Simulation:
 
         pos += noise
 
-        # no negative position values with absolute
-        self.container[:, 1:3] = np.abs(pos)
+
+        # negative values now caught in edge handling; 
+        self.container[:, 1:3] = np.round(pos).astype('int')
 
         return self.container
 
@@ -148,12 +149,14 @@ class Simulation:
         interaction_value = self.interaction_matrix[dot_1_type, dot_2_type]
 
         # Vektoren normieren
-        norm_x = dx / (distance if distance else 1)
-        norm_y = dy / (distance if distance else 1) 
+        norm_x = dx / (distance if distance else 0.1)
+        norm_y = dy / (distance if distance else 0.1) 
 
         # Interaktionsmatrix verrechnen
-        x_movement = norm_x * interaction_value
-        y_movement = norm_y * interaction_value
+
+        x_movement = np.round(norm_x * interaction_value).astype('int')
+
+        y_movement = np.round(norm_y * interaction_value).astype('int')
 
         # Mit aktuellem x_movement und y_movement verrechnen
         self.container[dot_id_1][3] += x_movement
