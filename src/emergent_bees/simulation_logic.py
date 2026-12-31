@@ -17,6 +17,9 @@ class Simulation:
         self.width = 600
         self.add_dots(self.dot_count)
 
+        if noise_strength < 0:
+            raise ValueError("Noise strength cannot be < 0")
+
     def update_interaction_matrix(self, new_matrix):
         self.interaction_matrix = new_matrix
         # Wird später wichtig, wenn sich die Interaktionsmatrix im Laufe der Simulation verändert. 
@@ -30,9 +33,9 @@ class Simulation:
 
         array = self.__rng.uniform(
             low=[0, 0, 0, 0, 0],
-            high=[len(self.dot_types)-1, self.width, self.height, max_x_movement, max_y_movement], 
+            high=[len(self.dot_types), self.width, self.height, max_x_movement, max_y_movement], 
             size=(count_added_dots, 5),
-        )
+        ).astype("int")
 
         self.container = np.vstack([self.container, array])
 
@@ -81,8 +84,9 @@ class Simulation:
 
         pos += noise
 
-        # no negative position values with absolute
-        self.container[:, 1:3] = np.abs(pos)
+
+        # negative values now caught in edge handling; 
+        self.container[:, 1:3] = np.round(pos).astype('int')
 
         return self.container
 
@@ -145,21 +149,29 @@ class Simulation:
         interaction_value = self.interaction_matrix[dot_1_type, dot_2_type]
 
         # Vektoren normieren
-        norm_x = dx / (distance if distance else 1)
-        norm_y = dy / (distance if distance else 1) 
+        norm_x = dx / (distance if distance else 0.1)
+        norm_y = dy / (distance if distance else 0.1) 
 
         # Interaktionsmatrix verrechnen
-        x_movement = norm_x * interaction_value
-        y_movement = norm_y * interaction_value
+
+        x_movement = np.round(norm_x * interaction_value).astype('int')
+
+        y_movement = np.round(norm_y * interaction_value).astype('int')
 
         # Mit aktuellem x_movement und y_movement verrechnen
         self.container[dot_id_1][3] += x_movement
         self.container[dot_id_1][4] += y_movement
 
-        # edge handling: 
-        self.container[dot_id_1][1] = np.clip(self.container[dot_id_1][1], 0, self.width)
-        self.container[dot_id_1][2] =  np.clip(self.container[dot_id_1][2], 0, self.height)
+        # edge handling: wrapping
+        if self.container[dot_id_1][1] > self.width:
+            self.container[dot_id_1][1] = 0
+        if self.container[dot_id_1][1] < 0:
+            self.container[dot_id_1][1] = self.width
 
+        if self.container[dot_id_1][2] > self.height:
+            self.container[dot_id_1][2] = 0
+        if self.container[dot_id_1][2] < 0:
+            self.container[dot_id_1][2] = self.height
 
 
     def regulate_dot_count(self, total_dot_count):
